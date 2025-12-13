@@ -1,0 +1,62 @@
+<div class="search-results-container" *ngIf="displayHotels.length > 0 || loading">
+  <h2 class="results-title">Результати пошуку</h2>
+
+  <div *ngIf="loading" class="loading-state">
+    <mat-spinner></mat-spinner>
+    <p>Завантаження...</p>
+  </div>
+
+  <div *ngIf="!loading && displayHotels.length === 0" class="no-results-state">
+    <mat-icon>search_off</mat-icon>
+    <p>Готелів не знайдено. Спробуйте змінити критерії пошуку.</p>
+  </div>
+
+  <div class="results-list" *ngIf="!loading && displayHotels.length > 0">
+    <div *ngFor="let hotel of displayHotels" class="result-item">
+      <div class="result-image">
+        <img [src]="hotel.imageUrl" [alt]="hotel.name" />
+      </div>
+
+      <div class="result-content">
+        <div class="result-header">
+          <div>
+            <h3 class="result-title">{{ hotel.name }}</h3>
+            <p class="result-location">
+              <mat-icon>location_on</mat-icon>
+              {{ hotel.city }}, {{ hotel.country }}
+            </p>
+          </div>
+          <div class="result-rating">
+            <div class="rating">
+              <mat-icon *ngFor="let star of getStars(hotel.rating)" class="star">
+                {{ star }}
+              </mat-icon>
+            </div>
+            <span class="rating-value">{{ hotel.rating }}</span>
+          </div>
+        </div>
+
+        <p class="result-description">{{ hotel.description }}</p>
+
+        <div class="result-amenities">
+          <mat-chip-set>
+            <mat-chip *ngFor="let amenity of hotel.amenities">
+              {{ amenity }}
+            </mat-chip>
+          </mat-chip-set>
+        </div>
+
+        <div class="result-footer">
+          <div class="result-price">
+            <span class="price-label">Ціна за ніч:</span>
+            <span class="price-value">{{ hotel.pricePerNight }} грн</span>
+          </div>
+          <button mat-raised-button color="primary" (click)="viewHotelDetails(hotel.id)">
+            <mat-icon>arrow_forward</mat-icon>
+            Детальніше
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

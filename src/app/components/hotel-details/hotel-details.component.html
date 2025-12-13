@@ -1,0 +1,295 @@
+<div class="hotel-details-container">
+  <div *ngIf="loading()" class="loading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <div *ngIf="!loading() && hotel()" class="hotel-content">
+    <div class="back-button">
+      <button mat-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Назад до списку
+      </button>
+    </div>
+
+    <div class="hotel-header">
+      <img [src]="hotel()!.imageUrl" [alt]="hotel()!.name" class="hotel-image" />
+
+      <div class="hotel-info">
+        <h1>{{ hotel()!.name }}</h1>
+
+        <div class="location">
+          <mat-icon>location_on</mat-icon>
+          <span>{{ hotel()!.address }}, {{ hotel()!.city }}, {{ hotel()!.country }}</span>
+        </div>
+
+        <div class="rating">
+          <mat-icon *ngFor="let star of getStars(hotel()!.rating)">
+            {{ star }}
+          </mat-icon>
+          <span class="rating-value">{{ hotel()!.rating }}</span>
+          <span class="reviews-count">({{ reviews().length }} відгуків)</span>
+        </div>
+
+        <p class="description">{{ hotel()!.description }}</p>
+
+        <div class="price-info">
+          <span class="price-label">Від</span>
+          <span class="price-value">{{ hotel()!.pricePerNight }} грн</span>
+          <span class="price-period">/ ніч</span>
+        </div>
+
+        <button
+          mat-raised-button
+          color="primary"
+          class="book-now-header-button"
+          (click)="goToRoomsTab()"
+        >
+          Забронювати
+        </button>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <mat-tab-group
+      class="details-tabs"
+      [selectedIndex]="activeTabIndex()"
+      (selectedIndexChange)="activeTabIndex.set($event)"
+    >
+      <mat-tab label="Огляд">
+        <div class="tab-content">
+          <h2>Про готель</h2>
+          <p class="detailed-description">
+            {{ hotel()!.detailedDescription || hotel()!.description }}
+          </p>
+
+          <div class="check-times" *ngIf="hotel()!.checkInTime || hotel()!.checkOutTime">
+            <h3>Час заїзду та виїзду</h3>
+            <div class="times-grid">
+              <div class="time-item" *ngIf="hotel()!.checkInTime">
+                <mat-icon>login</mat-icon>
+                <div>
+                  <strong>Заїзд:</strong>
+                  <span>{{ hotel()!.checkInTime }}</span>
+                </div>
+              </div>
+              <div class="time-item" *ngIf="hotel()!.checkOutTime">
+                <mat-icon>logout</mat-icon>
+                <div>
+                  <strong>Виїзд:</strong>
+                  <span>{{ hotel()!.checkOutTime }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="policies" *ngIf="hotel()!.policies && hotel()!.policies!.length > 0">
+            <h3>Правила готелю</h3>
+            <div class="policies-grid">
+              <mat-card *ngFor="let policy of hotel()!.policies" class="policy-card">
+                <mat-icon *ngIf="policy.icon">{{ policy.icon }}</mat-icon>
+                <h4>{{ policy.title }}</h4>
+                <p>{{ policy.description }}</p>
+              </mat-card>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Номери">
+        <div class="tab-content">
+          <h2>Доступні номери</h2>
+          <div class="rooms-grid">
+            <mat-card *ngFor="let room of hotel()!.rooms" class="room-card">
+              <img
+                *ngIf="room.imageUrl"
+                mat-card-image
+                [src]="room.imageUrl"
+                [alt]="room.type"
+                class="room-image"
+              />
+
+              <mat-card-header>
+                <mat-card-title>{{ room.type }}</mat-card-title>
+                <mat-card-subtitle>
+                  <mat-icon>people</mat-icon>
+                  До {{ room.capacity }} гостей
+                  <span *ngIf="room.size"> • {{ room.size }} м²</span>
+                </mat-card-subtitle>
+              </mat-card-header>
+
+              <mat-card-content>
+                <p *ngIf="room.description" class="room-description">
+                  {{ room.description }}
+                </p>
+
+                <div class="room-amenities">
+                  <h3>Зручності:</h3>
+                  <mat-chip-set>
+                    <mat-chip *ngFor="let amenity of room.amenities">
+                      {{ amenity }}
+                    </mat-chip>
+                  </mat-chip-set>
+                </div>
+
+                <div class="room-price">
+                  <span class="price-value">{{ room.pricePerNight }} грн</span>
+                  <span class="price-period">/ ніч</span>
+                </div>
+
+                <div class="room-status" [class.available]="room.available">
+                  <mat-icon>{{ room.available ? 'check_circle' : 'cancel' }}</mat-icon>
+                  <span>{{ room.available ? 'Доступно' : 'Немає вільних місць' }}</span>
+                </div>
+              </mat-card-content>
+
+              <mat-card-actions>
+                <button
+                  mat-raised-button
+                  color="primary"
+                  [disabled]="!room.available"
+                  (click)="bookRoom(room)"
+                >
+                  Забронювати
+                </button>
+              </mat-card-actions>
+            </mat-card>
+          </div>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Зручності">
+        <div class="tab-content">
+          <h2>Зручності готелю</h2>
+          <div class="amenities-grid">
+            <div *ngFor="let amenity of hotel()!.amenities" class="amenity-item">
+              <mat-icon>check_circle</mat-icon>
+              <span>{{ amenity }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Розташування">
+        <div class="tab-content">
+          <h2>Розташування</h2>
+          <div class="location-info">
+            <mat-icon>location_on</mat-icon>
+            <div>
+              <p>
+                <strong>{{ hotel()!.name }}</strong>
+              </p>
+              <p>{{ hotel()!.address }}</p>
+              <p>{{ hotel()!.city }}, {{ hotel()!.country }}</p>
+            </div>
+          </div>
+
+          <div class="map-container">
+            <iframe
+              [src]="getMapUrl()"
+              width="100%"
+              height="450"
+              style="border: 0"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            >
+            </iframe>
+          </div>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Відгуки">
+        <div class="tab-content">
+          <div class="reviews-header">
+            <h2>Відгуки гостей</h2>
+
+            <div class="reviews-summary">
+              <div class="average-rating">
+                <div class="rating-number">{{ getAverageRating() }}</div>
+                <div class="rating-stars">
+                  <mat-icon *ngFor="let star of getStars(getAverageRating())">
+                    {{ star }}
+                  </mat-icon>
+                </div>
+                <div class="rating-text">{{ reviews().length }} відгуків</div>
+              </div>
+
+              <div class="rating-distribution">
+                <div *ngFor="let dist of getRatingDistribution()" class="distribution-row">
+                  <span class="stars-label">{{ dist.stars }} <mat-icon>star</mat-icon></span>
+                  <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="dist.percentage"></div>
+                  </div>
+                  <span class="count-label">{{ dist.count }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <mat-divider></mat-divider>
+
+          <div *ngIf="loadingReviews()" class="loading-reviews">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>Завантаження відгуків...</p>
+          </div>
+
+          <div *ngIf="!loadingReviews() && reviews().length === 0" class="no-reviews">
+            <mat-icon>rate_review</mat-icon>
+            <p>Поки що немає відгуків</p>
+            <p class="subtitle">Будьте першим, хто залишить відгук!</p>
+          </div>
+
+          <div class="reviews-list" *ngIf="!loadingReviews() && reviews().length > 0">
+            <mat-card *ngFor="let review of reviews()" class="review-card">
+              <mat-card-header>
+                <img
+                  mat-card-avatar
+                  [src]="review.guestAvatar || 'assets/default-avatar.png'"
+                  [alt]="review.guestName"
+                />
+                <mat-card-title>
+                  {{ review.guestName }}
+                  <mat-icon
+                    *ngIf="review.verified"
+                    class="verified-icon"
+                    matTooltip="Підтверджене бронювання"
+                  >
+                    verified
+                  </mat-icon>
+                </mat-card-title>
+                <mat-card-subtitle>
+                  {{ formatDate(review.date) }} • {{ getTimeAgo(review.date) }}
+                </mat-card-subtitle>
+              </mat-card-header>
+
+              <mat-card-content>
+                <div class="review-rating">
+                  <mat-icon *ngFor="let star of getStars(review.rating)" class="star-icon">
+                    {{ star }}
+                  </mat-icon>
+                  <span class="rating-value">{{ review.rating | number : '1.1-1' }}</span>
+                </div>
+
+                <p class="review-comment">{{ review.comment }}</p>
+
+                <div class="review-actions">
+                  <button mat-button>
+                    <mat-icon>thumb_up</mat-icon>
+                    Корисно ({{ review.helpful }})
+                  </button>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+
+  <div *ngIf="!loading() && !hotel()" class="not-found">
+    <mat-icon>error_outline</mat-icon>
+    <h2>Готель не знайдено</h2>
+    <button mat-raised-button color="primary" (click)="goBack()">Повернутись до списку</button>
+  </div>
+</div>

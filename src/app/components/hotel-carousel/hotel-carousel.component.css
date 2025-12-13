@@ -1,0 +1,276 @@
+.carousel-section {
+  margin: 40px 0;
+  padding: 20px 0;
+}
+
+.carousel-header {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.carousel-header h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 28px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+  color: #1a237e;
+}
+
+.carousel-header mat-icon {
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+}
+
+.carousel-header p {
+  color: #666;
+  font-size: 16px;
+  margin: 0;
+}
+
+.carousel-wrapper {
+  position: relative;
+  padding: 0 60px;
+}
+
+.carousel {
+  display: flex;
+  gap: 20px;
+  overflow: hidden;
+  scroll-behavior: smooth;
+  padding: 10px 0;
+}
+
+.carousel {
+  display: flex;
+  gap: 20px;
+  overflow-x: hidden;
+  overflow-y: visible;
+  scroll-behavior: smooth;
+  padding: 10px 0;
+
+
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-card {
+  min-width: 300px;
+  max-width: 300px;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.carousel-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.card-image-wrapper {
+  position: relative;
+  overflow: hidden;
+  height: 200px;
+}
+
+.card-image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.carousel-card:hover .card-image-wrapper img {
+  transform: scale(1.1);
+}
+
+/* Badges */
+[class^='badge-'] {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  z-index: 1;
+}
+
+.badge-discount {
+  background: linear-gradient(135deg, #ff3e3e, #ff6b6b);
+  color: white;
+}
+
+.badge-popular {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+}
+
+.badge-toprated {
+  background: linear-gradient(135deg, #f093fb, #f5576c);
+  color: white;
+}
+
+[class^='badge-'] mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.discount-percent {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Card Content */
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: #666;
+}
+
+.card-subtitle mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.star-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #ffd700;
+}
+
+.rating-value {
+  font-weight: 600;
+  margin-left: 4px;
+  color: #333;
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.price-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a237e;
+}
+
+.price-period {
+  font-size: 14px;
+  color: #666;
+}
+
+/* Carousel Navigation Buttons */
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: white;
+  border: none;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  z-index: 2;
+}
+
+.carousel-btn:hover {
+  background: #1a237e;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.carousel-btn:hover mat-icon {
+  color: white;
+}
+
+.carousel-btn mat-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+  color: #1a237e;
+  transition: color 0.3s ease;
+}
+
+.carousel-btn-prev {
+  left: 0;
+}
+
+.carousel-btn-next {
+  right: 0;
+}
+
+.carousel-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Card Actions */
+mat-card-actions {
+  padding: 8px 16px !important;
+}
+
+mat-card-actions button {
+  width: 100%;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .carousel-wrapper {
+    padding: 0 40px;
+  }
+
+  .carousel-card {
+    min-width: 280px;
+    max-width: 280px;
+  }
+
+  .carousel-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .carousel-btn mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+}

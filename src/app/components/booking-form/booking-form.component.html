@@ -1,0 +1,167 @@
+<div class="booking-container">
+  <div *ngIf="loading()" class="loading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <div *ngIf="!loading() && hotel() && room()" class="booking-content">
+    <div class="back-button">
+      <button mat-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Назад
+      </button>
+    </div>
+
+    <div class="booking-layout">
+      <div class="booking-form-section">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Бронювання номеру</mat-card-title>
+          </mat-card-header>
+
+          <mat-card-content>
+            <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
+              <div class="form-section">
+                <h3>Інформація про гостя</h3>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Повне ім'я</mat-label>
+                  <input matInput formControlName="guestName" required>
+                  <mat-icon matPrefix>person</mat-icon>
+                  <mat-error *ngIf="bookingForm.get('guestName')?.hasError('required')">
+                    Ім'я обов'язкове
+                  </mat-error>
+                  <mat-error *ngIf="bookingForm.get('guestName')?.hasError('minlength')">
+                    Мінімум 2 символи
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Email</mat-label>
+                  <input matInput type="email" formControlName="guestEmail" required>
+                  <mat-icon matPrefix>email</mat-icon>
+                  <mat-error *ngIf="bookingForm.get('guestEmail')?.hasError('required')">
+                    Email обов'язковий
+                  </mat-error>
+                  <mat-error *ngIf="bookingForm.get('guestEmail')?.hasError('email')">
+                    Введіть коректний email
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Телефон</mat-label>
+                  <input matInput formControlName="guestPhone" required>
+                  <mat-icon matPrefix>phone</mat-icon>
+                  <mat-error *ngIf="bookingForm.get('guestPhone')?.hasError('required')">
+                    Телефон обов'язковий
+                  </mat-error>
+                  <mat-error *ngIf="bookingForm.get('guestPhone')?.hasError('pattern')">
+                    Введіть коректний номер телефону
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-section">
+                <h3>Дати перебування</h3>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Дата заїзду</mat-label>
+                  <input matInput [matDatepicker]="checkInPicker" formControlName="checkInDate" [min]="minDate" required>
+                  <mat-icon matPrefix>calendar_today</mat-icon>
+                  <mat-datepicker-toggle matSuffix [for]="checkInPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #checkInPicker></mat-datepicker>
+                  <mat-error *ngIf="bookingForm.get('checkInDate')?.hasError('required')">
+                    Виберіть дату заїзду
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Дата виїзду</mat-label>
+                  <input matInput [matDatepicker]="checkOutPicker" formControlName="checkOutDate" [min]="minDate" required>
+                  <mat-icon matPrefix>calendar_today</mat-icon>
+                  <mat-datepicker-toggle matSuffix [for]="checkOutPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #checkOutPicker></mat-datepicker>
+                  <mat-error *ngIf="bookingForm.get('checkOutDate')?.hasError('required')">
+                    Виберіть дату виїзду
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Кількість гостей</mat-label>
+                  <input matInput type="number" formControlName="numberOfGuests" [min]="1" [max]="room()!.capacity" required>
+                  <mat-icon matPrefix>people</mat-icon>
+                  <mat-hint>Максимум {{ room()!.capacity }} гостей</mat-hint>
+                  <mat-error *ngIf="bookingForm.get('numberOfGuests')?.hasError('required')">
+                    Вкажіть кількість гостей
+                  </mat-error>
+                  <mat-error *ngIf="bookingForm.get('numberOfGuests')?.hasError('min') || bookingForm.get('numberOfGuests')?.hasError('max')">
+                    Від 1 до {{ room()!.capacity }} гостей
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-actions">
+                <button mat-button type="button" (click)="goBack()">
+                  Скасувати
+                </button>
+                <button
+                  mat-raised-button
+                  color="primary"
+                  type="submit"
+                  [disabled]="!bookingForm.valid || submitting()">
+                  <mat-spinner *ngIf="submitting()" diameter="20"></mat-spinner>
+                  <span *ngIf="!submitting()">Підтвердити бронювання</span>
+                </button>
+              </div>
+            </form>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <div class="booking-summary-section">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Деталі бронювання</mat-card-title>
+          </mat-card-header>
+
+          <mat-card-content>
+            <div class="summary-item">
+              <h3>{{ hotel()!.name }}</h3>
+              <p class="location">
+                <mat-icon>location_on</mat-icon>
+                {{ hotel()!.city }}
+              </p>
+            </div>
+
+            <div class="summary-item">
+              <h4>Номер</h4>
+              <p>{{ room()!.type }}</p>
+              <p class="capacity">
+                <mat-icon>people</mat-icon>
+                До {{ room()!.capacity }} гостей
+              </p>
+            </div>
+
+            <div class="summary-item" *ngIf="getNights() > 0">
+              <h4>Тривалість</h4>
+              <p>{{ getNights() }} {{ getNights() === 1 ? 'ніч' : getNights() < 5 ? 'ночі' : 'ночей' }}</p>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-price">
+              <div class="price-row">
+                <span>{{ room()!.pricePerNight }} грн × {{ getNights() }} {{ getNights() === 1 ? 'ніч' : getNights() < 5 ? 'ночі' : 'ночей' }}</span>
+                <span>{{ calculateTotalPrice() }} грн</span>
+              </div>
+
+              <div class="price-total">
+                <span>Всього</span>
+                <span class="total-amount">{{ calculateTotalPrice() }} грн</span>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+</div>

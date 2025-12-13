@@ -1,0 +1,78 @@
+<div class="hotel-list-container">
+  <div class="search-section">
+    <h1>Знайдіть свій ідеальний готель</h1>
+
+    <form [formGroup]="searchForm" class="search-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Місто</mat-label>
+        <mat-select formControlName="city">
+          <mat-option value="">Всі міста</mat-option>
+          <mat-option *ngFor="let city of cities" [value]="city">
+            {{ city }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Мін. ціна (грн)</mat-label>
+        <input matInput type="number" formControlName="minPrice" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Макс. ціна (грн)</mat-label>
+        <input matInput type="number" formControlName="maxPrice" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Мін. рейтинг</mat-label>
+        <mat-select formControlName="minRating">
+          <mat-option value="">Будь-який</mat-option>
+          <mat-option *ngFor="let rating of ratings" [value]="rating"> {{ rating }}+ </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="search-buttons">
+        <button mat-raised-button color="primary" (click)="onSearch()">
+          <mat-icon>search</mat-icon>
+          Пошук
+        </button>
+        <button mat-button (click)="onReset()">Скинути</button>
+      </div>
+    </form>
+  </div>
+
+  <div *ngIf="!searchPerformed()">
+    <app-hotel-carousel
+      *ngIf="discountedHotels().length > 0"
+      [title]="'Готелі зі знижками'"
+      [description]="'Найкращі пропозиції для вас'"
+      [hotels]="discountedHotels()"
+      [icon]="'local_offer'"
+      [badgeType]="'discount'"
+      [carouselId]="'discountCarousel'"
+    ></app-hotel-carousel>
+
+    <app-hotel-carousel
+      *ngIf="popularHotels().length > 0"
+      [title]="'Готелі, які обожнюють гості'"
+      [description]="'Топ вибір за популярністю'"
+      [hotels]="popularHotels()"
+      [icon]="'favorite'"
+      [badgeType]="'popular'"
+      [carouselId]="'popularCarousel'"
+    ></app-hotel-carousel>
+
+    <app-hotel-carousel
+      *ngIf="topRatedHotels().length > 0"
+      [title]="'Найкраще оцінені готелі'"
+      [description]="'Готелі з рейтингом 4.5+'"
+      [hotels]="topRatedHotels()"
+      [icon]="'star'"
+      [badgeType]="'toprated'"
+      [carouselId]="'topRatedCarousel'"
+    ></app-hotel-carousel>
+  </div>
+
+  <app-hotel-cards-grid [hotels]="hotels()" [loading]="loading()" *ngIf="searchPerformed()">
+  </app-hotel-cards-grid>
+</div>
